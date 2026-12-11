@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   RULE_FIELDS,
   RULE_MATCH_TYPES,
@@ -8,6 +8,7 @@ import {
   MATCH_TYPE_LABELS,
 } from "@/lib/rules";
 import { joinCategory, splitCategory } from "@/lib/categories";
+import { SubcategoryPicker } from "./SubcategoryPicker";
 
 interface RuleDTO {
   id: string;
@@ -219,7 +220,6 @@ function TargetPicker({
   onCategory: (c: string) => void;
   onSub: (s: string) => void;
 }) {
-  const listId = useId();
   // Keep a category this rule already names selectable even if it has since
   // left the list, so opening the editor never silently changes it.
   const names = categories.map((c) => c.name);
@@ -243,19 +243,13 @@ function TargetPicker({
           </option>
         ))}
       </select>
-      <input
+      <SubcategoryPicker
+        key={category}
         value={sub}
-        onChange={(e) => onSub(e.target.value)}
-        placeholder="Subcategory (optional)"
-        aria-label="Subcategory"
-        list={listId}
+        subs={subs}
+        onChange={onSub}
         className={inputCls}
       />
-      <datalist id={listId}>
-        {subs.map((s) => (
-          <option key={s} value={s} />
-        ))}
-      </datalist>
     </>
   );
 }

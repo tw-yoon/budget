@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { joinCategory, splitCategory } from "@/lib/categories";
 import { TransactionLinkPicker } from "./TransactionLinkPicker";
+import { SubcategoryPicker } from "./SubcategoryPicker";
 
 interface P2pTx {
   id: string;
@@ -204,7 +205,8 @@ export function P2pCategorizer({ title, subtitle, endpoint, showImport, emptyHin
                   return (
                   <tr
                     key={t.id}
-                    className="border-b border-line last:border-0 hover:bg-panel2"
+                    // Half-strength hover, so the row's fields stay visible on it.
+                    className="border-b border-line last:border-0 hover:bg-panel2/50"
                   >
                     <td className="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-dim2">
                       {t.label ?? "—"}
@@ -251,31 +253,17 @@ export function P2pCategorizer({ title, subtitle, endpoint, showImport, emptyHin
                         )}
                       </select>
                       {parent !== "Uncategorized" && (
-                        <>
-                          <input
-                            // Remounts with the saved value whenever it changes.
-                            key={t.category}
-                            type="text"
-                            defaultValue={sub ?? ""}
-                            placeholder="Subcategory"
-                            aria-label="Subcategory"
-                            list={`p2p-subs-${t.id}`}
-                            disabled={t.linkedTo !== null}
-                            onBlur={(e) => {
-                              const next = e.target.value.trim() || null;
-                              if (next !== sub) updateCategory(t.id, parent, next);
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") e.currentTarget.blur();
-                            }}
-                            className="field w-36 disabled:opacity-60"
-                          />
-                          <datalist id={`p2p-subs-${t.id}`}>
-                            {(subcategories.get(parent) ?? []).map((s) => (
-                              <option key={s} value={s} />
-                            ))}
-                          </datalist>
-                        </>
+                        <SubcategoryPicker
+                          // Remounts with the saved value whenever it changes.
+                          key={t.category}
+                          value={sub ?? ""}
+                          subs={subcategories.get(parent) ?? []}
+                          disabled={t.linkedTo !== null}
+                          onCommit={(next) => {
+                            if ((next || null) !== sub) updateCategory(t.id, parent, next || null);
+                          }}
+                          className="field w-36 disabled:opacity-60"
+                        />
                       )}
                       </div>
                       {t.direction === "in" && (

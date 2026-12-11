@@ -8,6 +8,7 @@ import { splitCategory } from "@/lib/categories";
 import { remainderOf } from "@/lib/splits";
 import { isZelleName } from "@/lib/zelle";
 import { TransactionLinkPicker } from "./TransactionLinkPicker";
+import { SubcategoryPicker } from "./SubcategoryPicker";
 import { useProMode } from "./useProMode";
 
 export type SortColumn = "date" | "label";
@@ -143,8 +144,7 @@ export function TransactionTable({
   };
 
   // Subcategories from Settings plus any used on this page or saved this
-  // session, grouped by parent — feeds the editor's datalist so existing subs
-  // are one click away but free text still works.
+  // session, grouped by parent — what the editors' subcategory pickers list.
   const knownSubs = useMemo(() => {
     const map = new Map<string, Set<string>>(
       [...subcategories].map(([parent, subs]) => [parent, new Set(subs)])
@@ -229,7 +229,9 @@ export function TransactionTable({
             return (
               <FragmentRow key={t.id}>
                 <tr
-                  className={`border-b border-line last:border-0 hover:bg-panel2 ${
+                  // Half-strength hover: the editor's fields and buttons are
+                  // full panel2 and would vanish into a full-strength one.
+                  className={`border-b border-line last:border-0 hover:bg-panel2/50 ${
                     isExpandable ? "cursor-pointer" : ""
                   }`}
                   onClick={isExpandable ? () => toggle(t.id) : undefined}
@@ -421,7 +423,7 @@ export function TransactionTable({
                   </td>
                 </tr>
                 {isExpandable && isOpen && (
-                  <tr className="border-b border-line bg-panel2">
+                  <tr className="border-b border-line bg-panel2/50">
                     <td colSpan={5} className="px-4 py-3">
                       {hasBreakdown && <BreakdownPanel breakdown={t.breakdown!} />}
                       {hasRefunds && <RefundPanel refunds={t.refunds} />}
@@ -695,9 +697,6 @@ function AddSplitForm({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const subs = [...(knownSubs.get(cat) ?? [])].sort((a, b) => a.localeCompare(b));
-  const datalistId = `split-subs-${t.id}`;
-
   const submit = async () => {
     setBusy(true);
     setError(null);
@@ -754,20 +753,14 @@ function AddSplitForm({
           </option>
         ))}
       </select>
-      <input
-        type="text"
+      <SubcategoryPicker
+        key={cat}
         value={sub}
-        onChange={(e) => setSub(e.target.value)}
-        placeholder="Subcategory (optional)"
-        list={datalistId}
+        subs={knownSubs.get(cat) ?? []}
+        onChange={setSub}
         aria-label="Split subcategory"
         className="field w-44"
       />
-      <datalist id={datalistId}>
-        {subs.map((s) => (
-          <option key={s} value={s} />
-        ))}
-      </datalist>
       <button
         type="button"
         onClick={() => void submit()}
@@ -785,10 +778,10 @@ function FragmentRow({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-// Inline two-level category picker: a category select plus an optional
-// free-text subcategory (with a datalist of subs already used under that
-// category). Saving without a subcategory stores just the category — the sub
-// simply defaults to the category itself.
+// Inline two-level category picker: a category select plus a subcategory
+// picker (the subs known under that category, or a new one typed in). Saving
+// without a subcategory stores just the category — the sub simply defaults to
+// the category itself.
 function CategoryEditor({
   transaction,
   category,
@@ -836,11 +829,6 @@ function CategoryEditor({
     [categories, category, transaction.plaidCategory]
   );
 
-  const subs = [...(knownSubs.get(cat) ?? [])].sort((a, b) =>
-    a.localeCompare(b)
-  );
-  const datalistId = `subs-${transaction.id}`;
-
   const patch = async (body: {
     category: string | null;
     subcategory?: string | null;
@@ -882,12 +870,11 @@ function CategoryEditor({
           </option>
         ))}
       </select>
-      <input
-        type="text"
+      <SubcategoryPicker
+        key={cat}
         value={sub}
-        onChange={(e) => setSub(e.target.value)}
-        placeholder="Subcategory (optional)"
-        list={datalistId}
+        subs={knownSubs.get(cat) ?? []}
+        onChange={setSub}
         disabled={saving || locked}
         onKeyDown={(e) => {
           if (e.key === "Enter") patch({ category: cat, subcategory: sub });
@@ -895,11 +882,6 @@ function CategoryEditor({
         }}
         className="field w-44"
       />
-      <datalist id={datalistId}>
-        {subs.map((s) => (
-          <option key={s} value={s} />
-        ))}
-      </datalist>
       <button
         type="button"
         disabled={saving || locked}

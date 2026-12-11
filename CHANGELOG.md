@@ -11,6 +11,14 @@ update), so nothing here is a stability promise.
 
 ## Unreleased
 
+## 0.17.1 — 2026-11-05
+
+- Web: the subcategory box is now a dropdown listing every subcategory of the
+  chosen category, so a transaction that already has one can be switched to
+  another; "New subcategory…" types a new one. Same on Venmo, Zelle and Rules.
+- Web, Transactions, Venmo and Zelle: hovering a row no longer turns it the
+  same color as the dropdowns and buttons in it.
+
 ## 0.17.0 — 2026-10-29
 
 - Flag a transaction to come back to it later. On the web, click the flag

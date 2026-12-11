@@ -36,6 +36,12 @@ const tsx = (dir) =>
     return p.endsWith(".tsx") ? [p] : [];
   });
 
+test("subcategory fields list every sub, not a datalist", () => {
+  // A <datalist> input that already holds a sub only suggests subs matching it.
+  const hits = tsx(join(root, "src")).filter((f) => readFileSync(f, "utf8").includes("<datalist"));
+  assert.deepEqual(hits, []);
+});
+
 test("no terminal leftovers in components", () => {
   const bad = /\buppercase\b|tracking-(wide|wider|widest|\[)|font-mono|▪|className="blink"/;
   const hits = tsx(join(root, "src")).filter((f) => bad.test(readFileSync(f, "utf8")));
