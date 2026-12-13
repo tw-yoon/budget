@@ -107,4 +107,28 @@ final class ConnectionsStore {
     try await client.addDebitCard(card)
     await load()
   }
+
+  /// A drag in Connected Banks (Edit → move). Shows the new order at once
+  /// and saves it, the same order the web shows; on failure the banner says
+  /// so and a reload puts the server's order back.
+  func moveBanks(from source: IndexSet, to destination: Int) async {
+    guard let data else { return }
+    let all = data.banks.map(\.itemId)
+    let ids = ReorderIDs.move(all: all, shown: all, from: source, to: destination)
+    guard ids != all else { return }
+    guard let client = client() else {
+      banner = APIError.notConfigured.message
+      return
+    }
+    self.data = data.reordering(banks: ids)
+    banner = nil
+    do throws(APIError) {
+      try await client.reorderBanks(itemIds: ids)
+    } catch {
+      if error != .cancelled {
+        await load()
+        banner = error.message
+      }
+    }
+  }
 }

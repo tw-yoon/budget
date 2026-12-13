@@ -5,6 +5,8 @@ import { formatCurrency } from "@/lib/format";
 import { NetWorthCard } from "./NetWorthCard";
 import { AccountCard } from "./AccountCard";
 import { useAccountsData } from "./useAccountsData";
+import { putOrder, useDragOrder } from "./useDragOrder";
+import type { AccountGroup } from "@/types";
 
 export function AccountsDashboard() {
   const { data, loading, error, reload } = useAccountsData();
@@ -54,26 +56,40 @@ export function AccountsDashboard() {
 
       <div className="flex flex-col gap-4">
         {data.groups.map((group) => (
-          <section
-            key={group.type}
-            className="group-panel"
-          >
-            <div className="flex items-center justify-between border-b border-line px-[14px] py-2.5">
-              <h2>{group.label}</h2>
-              <span className="text-sm tabular-nums text-muted2">
-                {formatCurrency(
-                  group.isLiability ? -group.subtotal : group.subtotal
-                )}
-              </span>
-            </div>
-            <div>
-              {group.accounts.map((account) => (
-                <AccountCard key={account.id} account={account} onChanged={reload} />
-              ))}
-            </div>
-          </section>
+          <GroupSection key={group.type} group={group} reload={reload} />
         ))}
       </div>
     </div>
+  );
+}
+
+// One account type's panel; its rows drag to reorder within it.
+function GroupSection({ group, reload }: { group: AccountGroup; reload: () => Promise<void> }) {
+  const { list, rowProps, handle } = useDragOrder(
+    group.accounts,
+    (a) => a.id,
+    async (ids) => {
+      await putOrder("/api/accounts/order", ids);
+      await reload();
+    }
+  );
+
+  return (
+    <section className="group-panel">
+      <div className="flex items-center justify-between border-b border-line px-[14px] py-2.5">
+        <h2>{group.label}</h2>
+        <span className="text-sm tabular-nums text-muted2">
+          {formatCurrency(group.isLiability ? -group.subtotal : group.subtotal)}
+        </span>
+      </div>
+      <div>
+        {list.map((account) => (
+          <div key={account.id} className="group-row" {...rowProps(account.id)}>
+            {handle(account.id)}
+            <AccountCard account={account} onChanged={reload} />
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

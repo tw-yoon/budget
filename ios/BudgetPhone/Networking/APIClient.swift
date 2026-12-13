@@ -102,6 +102,12 @@ struct APIClient: Sendable {
     _ = try await send("PATCH", "api/accounts/\(id)", body: encode(patch), timeout: 15)
   }
 
+  /// PUT /api/accounts/order — `{ ids }`: one group's accounts in their new
+  /// order, the same call the web's Accounts drag makes.
+  func reorderAccounts(ids: [String]) async throws(APIError) {
+    _ = try await send("PUT", "api/accounts/order", body: encode(OrderBody(ids: ids)), timeout: 15)
+  }
+
   private struct ErrorBody: Decodable { let error: String }
 
   /// `CancellationError` doesn't always survive the trip through

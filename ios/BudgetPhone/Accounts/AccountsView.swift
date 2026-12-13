@@ -25,6 +25,11 @@ struct AccountsView: View {
           AccountEditView(account: account, store: store, hidden: hidden)
         }
         .toolbar {
+          // Edit → drag to reorder within a group; saved on the server, so
+          // the web shows the same order (and the other way round).
+          if store.data?.groups.isEmpty == false {
+            ToolbarItem(placement: .topBarLeading) { EditButton() }
+          }
           ToolbarItem(placement: .topBarTrailing) {
             MacLinkDot(
               link: link.link, updated: store.updatedAt, isShowing: $showLink, frame: $dotFrame)
@@ -119,6 +124,12 @@ struct AccountsView: View {
                 hidden.setHidden(account.id, !isHidden)
               }
               .tint(.gray)
+            }
+          }
+          .onMove { source, destination in
+            let shownIds = group.accounts.map(\.id)
+            Task {
+              await store.move(group: group.type, shown: shownIds, from: source, to: destination)
             }
           }
         } header: {

@@ -64,7 +64,7 @@ export function AccountCard({
 
   return (
     <div
-      className={`group-row flex items-start justify-between gap-4 ${
+      className={`flex items-start justify-between gap-4 ${
         account.disconnected ? "opacity-50" : ""
       }`}
     >

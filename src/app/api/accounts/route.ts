@@ -7,10 +7,13 @@ import type { AccountDTO } from "@/types";
 
 async function handleGET() {
   try {
-    const rows = await prisma.account.findMany({
-      include: { item: { select: { institution: true, disconnectedAt: true } } },
-      orderBy: [{ name: "asc" }],
-    });
+    // User-set order first (Accounts page drag), then the rest by name.
+    const rows = (
+      await prisma.account.findMany({
+        include: { item: { select: { institution: true, disconnectedAt: true } } },
+        orderBy: [{ name: "asc" }],
+      })
+    ).sort((a, b) => (a.sortOrder ?? Infinity) - (b.sortOrder ?? Infinity));
 
     const accounts: AccountDTO[] = rows.map((a) => ({
       id: a.id,
@@ -44,10 +47,13 @@ async function handleGET() {
       await prisma.balanceSnapshot.create({ data: { netWorth: summary.netWorth, accounts: snapshot } });
     }
 
-    const items = await prisma.plaidItem.findMany({
-      include: { _count: { select: { accounts: true } } },
-      orderBy: { createdAt: "asc" },
-    });
+    // User-set order first (Settings → Connections drag), then oldest first.
+    const items = (
+      await prisma.plaidItem.findMany({
+        include: { _count: { select: { accounts: true } } },
+        orderBy: { createdAt: "asc" },
+      })
+    ).sort((a, b) => (a.sortOrder ?? Infinity) - (b.sortOrder ?? Infinity));
     // Transactions per bank, named in the Delete confirm.
     const txByAccount = await prisma.transaction.groupBy({
       by: ["accountId"],

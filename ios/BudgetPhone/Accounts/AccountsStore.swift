@@ -115,4 +115,28 @@ final class AccountsStore {
     try await client.updateAccount(id: account.id, patch: patch)
     await load()
   }
+
+  /// A drag within one group (Edit → move). Shows the new order at once and
+  /// saves it, the same order the web shows; on failure the banner says so
+  /// and a reload puts the server's order back.
+  func move(group type: String, shown: [String], from source: IndexSet, to destination: Int) async {
+    guard let data, let group = data.groups.first(where: { $0.type == type }) else { return }
+    let ids = ReorderIDs.move(
+      all: group.accounts.map(\.id), shown: shown, from: source, to: destination)
+    guard ids != group.accounts.map(\.id) else { return }
+    guard let client = client() else {
+      banner = APIError.notConfigured.message
+      return
+    }
+    self.data = data.reordering(group: type, ids: ids)
+    banner = nil
+    do throws(APIError) {
+      try await client.reorderAccounts(ids: ids)
+    } catch {
+      if error != .cancelled {
+        await load()
+        banner = error.message
+      }
+    }
+  }
 }

@@ -4,7 +4,8 @@ import SwiftUI
 /// debit cards and connected banks. Swipe removes a card, or disconnects a
 /// bank (keeping its history) or deletes everything it recorded, each after
 /// asking. Connecting a bank (Plaid Link) stays on the Mac.
-/// Pull down to reload (GET only; never Plaid's balance refresh).
+/// Pull down to reload (GET only; never Plaid's balance refresh). Edit drags
+/// banks into a new order, shared with the web.
 struct ConnectionsView: View {
   let store: ConnectionsStore
   @AppStorage(ServerAddress.storageKey) private var server = ""
@@ -18,6 +19,11 @@ struct ConnectionsView: View {
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .background(Color(.systemGroupedBackground))
       .navigationTitle("Connections")
+      // Edit → drag banks to reorder; saved on the server, so the web shows
+      // the same order (and the other way round).
+      .toolbar {
+        if (store.data?.banks.count ?? 0) > 1 { EditButton() }
+      }
       .sheet(isPresented: $adding) {
         AddDebitCardSheet(store: store, accounts: store.data?.checkingAccounts ?? [])
       }
@@ -111,6 +117,9 @@ struct ConnectionsView: View {
                 .disabled(store.isSaving)
             }
           }
+        }
+        .onMove { source, destination in
+          Task { await store.moveBanks(from: source, to: destination) }
         }
       } header: {
         Text("Connected Banks")

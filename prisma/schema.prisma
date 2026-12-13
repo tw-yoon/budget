@@ -19,6 +19,7 @@ model PlaidItem {
   // calls Plaid for a disconnected item, and its accounts count toward no
   // total. Null while connected.
   disconnectedAt DateTime?
+  sortOrder      Int? // user-set position on Settings → Connections; null = after ordered ones
 
   accounts Account[]
   syncLogs SyncLog[]
@@ -47,6 +48,7 @@ model Account {
   displayName          String? // user-set name override (e.g. rename "CREDIT CARD")
   manualDueDay         Int? // user-set day-of-month when the issuer doesn't share it
   manualCreditLimit    Float? // user-set credit limit; available = limit - currentBalance
+  sortOrder            Int? // user-set position within its group; null = after ordered ones, by name
 
   item         PlaidItem     @relation(fields: [itemId], references: [itemId])
   transactions Transaction[]

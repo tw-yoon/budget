@@ -152,6 +152,11 @@ input::-webkit-calendar-picker-indicator {
   }
 }
 
+/* useDragOrder's grip shows on the hovered row. */
+.group-row:hover > .drag-handle {
+  opacity: 1;
+}
+
 @utility btn {
   border-radius: 8px;
   padding: 6px 12px;

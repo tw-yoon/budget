@@ -6,6 +6,7 @@ import { deleteConfirm, disconnectConfirm } from "@/lib/bank-actions";
 import { formatDate } from "@/lib/format";
 import { PlaidLink } from "./PlaidLink";
 import { MergeReview } from "./MergeReview";
+import { putOrder, useDragOrder } from "./useDragOrder";
 
 type Action = "disconnect" | "delete";
 
@@ -20,6 +21,14 @@ export function ConnectedBanks({
   const [error, setError] = useState("");
   // The open reconnect-merge review, if any.
   const [review, setReview] = useState<{ from: string; into: string } | null>(null);
+  const { list, rowProps, handle } = useDragOrder(
+    banks,
+    (b) => b.itemId,
+    async (ids) => {
+      await putOrder("/api/plaid/items/order", ids);
+      onChanged();
+    }
+  );
 
   if (banks.length === 0) return null;
 
@@ -73,11 +82,13 @@ export function ConnectedBanks({
         <div className="px-4 py-2 text-sm text-neg">{error}</div>
       )}
       <div>
-        {banks.map((bank) => (
+        {list.map((bank) => (
           <div
             key={bank.itemId}
             className="group-row flex items-center justify-between gap-4 text-sm"
+            {...rowProps(bank.itemId)}
           >
+            {handle(bank.itemId)}
             <div className="min-w-0">
               <span className={`font-medium ${bank.disconnectedAt ? "opacity-50" : ""}`}>
                 {bank.institution}

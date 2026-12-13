@@ -37,4 +37,15 @@ extension APIClient {
   func deleteBankHistory(itemId: String) async throws(APIError) {
     _ = try await send("DELETE", "api/plaid/items/\(itemId)/history", timeout: 60)
   }
+
+  /// PUT /api/plaid/items/order — `{ ids }`: the banks' itemIds in their new
+  /// order, the same call the web's Connections drag makes.
+  func reorderBanks(itemIds: [String]) async throws(APIError) {
+    _ = try await send("PUT", "api/plaid/items/order", body: encode(OrderBody(ids: itemIds)), timeout: 15)
+  }
+}
+
+/// The body of both …/order routes.
+struct OrderBody: Encodable, Equatable, Sendable {
+  let ids: [String]
 }

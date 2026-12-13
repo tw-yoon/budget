@@ -11,6 +11,15 @@ update), so nothing here is a stability promise.
 
 ## Unreleased
 
+## 0.17.2 — 2026-12-12
+
+- Web: drag accounts by the grip on the left of each row to reorder them
+  within their group on Accounts (the Transactions account filter follows
+  the same order), and drag banks to reorder them in Settings → Connections.
+- iPhone: Edit on Accounts and on Settings → Connections drags accounts and
+  banks into a new order. The order is saved on your Mac, so the web and the
+  phone always show the same one.
+
 ## 0.17.1 — 2026-11-05
 
 - Web: the subcategory box is now a dropdown listing every subcategory of the
